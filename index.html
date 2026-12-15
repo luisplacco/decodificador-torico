@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decodificador tórico</title>
+<meta name="description" content="Inspecione o código tórico e veja a diferença entre a cadeia de erro mais provável e a classe lógica mais provável.">
+<style>:root {
+  color-scheme: light;
+  color: #231e1a;
+  background: #f3eee4;
+  font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+  --tinta: #231e1a;
+  --sec: #5b5046;
+  --linha: #b5aa9b;
+  --papel: #fffbf2;
+  --fisico: #ab3d26;
+  --corrige: #145b78;
+  --residual: #704381;
+  --pontas: #6f2d1e;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { width: min(1140px, calc(100% - 44px)); margin: auto; }
+h1,h2,p { margin: 0; }
+h1 { font: 500 clamp(2.45rem, 5.3vw, 4.15rem)/1.03 Georgia, serif; letter-spacing: -.05em; }
+h2 { font-size: 1.08rem; }
+header { margin: 28px 0 20px; padding-bottom: 15px; border-bottom: 1px solid var(--linha); display:flex; flex-wrap: wrap; gap: 8px 24px; align-items: end; justify-content: space-between; }
+header p { max-width: 63ch; margin-top: 7px; color: var(--sec); }
+a { color: var(--corrige); text-underline-offset: 4px; }
+button,select { font: inherit; border: 1px solid var(--linha); border-radius: 3px; padding: 6px 9px; background: var(--papel); color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:not(:disabled):hover { border-color: var(--tinta); }
+button[aria-pressed=true] { color: white; border-color: var(--tinta); background: var(--tinta); }
+:focus-visible { outline: 2px solid var(--corrige); outline-offset: 3px; }
+.experimentos,.camadas { display: flex; flex-wrap: wrap; gap: 5px; }
+.experimentos { margin-bottom: 13px; }
+.experimentos button,.camadas button { font-size: .85rem; }
+.bancada { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); border: 1px solid var(--linha); background: var(--papel); }
+.rede-secao,.leitura { padding: 16px clamp(10px, 2vw, 23px); min-width: 0; }
+.rede-secao { border-right: 1px solid var(--linha); }
+.linha { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap: 5px 10px; }
+#sindrome,#classes td,output,#amostras { font-family: Consolas, "Courier New", monospace; }
+#sindrome { color: var(--sec); font-size:.8rem; }
+.camadas { margin-top: 8px; }
+#rede {
+  position: relative; width: min(100%, 390px); aspect-ratio: 1; margin: 12px auto;
+  background-image: radial-gradient(#dfd7c9 1px, transparent 1px); background-size: 10px 10px;
+}
+.no,.aresta { position: absolute; transform: translate(-50%,-50%); }
+.no { z-index: 2; background: var(--papel); border: 2px solid #66594f; border-radius: 50%; width: 13px; height: 13px; pointer-events: none; }
+.no.copia { border-style: dashed; }
+.no.impar { background: var(--pontas); border-color: var(--pontas); box-shadow: 0 0 0 3px #ffd5c3; }
+.no span { position: absolute; top: 10px; left: 6px; font: .68rem Consolas, monospace; color: var(--sec); }
+.aresta { background: transparent !important; border: 0; padding: 0; z-index: 1; }
+.aresta.h { width: 25%; height: 24px; }
+.aresta.v { height: 25%; width: 24px; }
+.aresta::after { position: absolute; content: ""; pointer-events: none; }
+.aresta.h::after { left: 0; right: 0; top: 50%; border-top: 2px solid #897e71; }
+.aresta.v::after { top: 0; bottom: 0; left: 50%; border-left: 2px solid #897e71; }
+.aresta.h.costura::after { border-top-style: dashed; }
+.aresta.v.costura::after { border-left-style: dashed; }
+.aresta.h.ativo::after { border-top-width: 4px; }
+.aresta.v.ativo::after { border-left-width: 4px; }
+.aresta.ativo::after { border-color: var(--fisico); }
+#rede[data-camada="correcao"] .aresta.ativo::after { border-color: var(--corrige); }
+#rede[data-camada="residual"] .aresta.ativo::after { border-color: var(--residual); }
+.aresta:not(:disabled):hover { background: #efe9e0 !important; }
+#instrucao-grade { color: var(--sec); font-size: .83rem; }
+.parametros { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin: 12px 0 18px; }
+.parametros label { display: grid; grid-template-columns: 1fr auto; gap: 4px; font-size: .83rem; }
+.parametros input { min-width: 0; width: 100%; grid-column: 1/-1; accent-color: var(--fisico); }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+caption { text-align: left; color: var(--sec); margin-bottom: 5px; }
+td,th { padding: 7px 4px; border-top: 1px solid #d9cfc0; text-align: left; }
+td.massa { min-width: 76px; width: 35%; }
+td.massa span { display: block; }
+meter { width: 100%; height: 10px; accent-color: var(--corrige); }
+meter::-webkit-meter-optimum-value { background: var(--corrige); }
+tr.melhor { background: #efe6d9; }
+.decodificar { border-top: 1px solid var(--linha); margin-top: 14px; padding-top: 10px; }
+#resultado { margin-top: 9px; padding-left: 10px; border-left: 3px solid var(--corrige); font-size: .91rem; }
+#resultado.falha { border-color: var(--fisico); }
+.curvas { margin-top: 25px; border-top: 2px solid var(--tinta); padding-top: 11px; }
+.curvas p,footer { color: var(--sec); font-size: .85rem; }
+canvas { width: 100%; height: 300px; display: block; margin: 8px 0; }
+footer { margin: 15px 0 30px; }
+@media(max-width: 700px) {
+  main { width: calc(100% - 26px); }
+  .bancada { grid-template-columns: 1fr; }
+  .rede-secao { border-right: 0; border-bottom: 1px solid var(--linha); }
+  canvas { height: 250px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Decodificador tórico</h1>
+      <p>A medida vê as pontas do erro. Para saber se a correção funcionou, siga o caminho que sobrou pelas costuras da grade.</p>
+    </div>
+    <a href="https://github.com/luisplacco/decodificador-torico/blob/main/docs/metodo.md">Método e código ↗</a>
+  </header>
+
+  <div class="experimentos" aria-label="Exemplos">
+    <button id="atalho-costura" type="button">Caminho pela costura</button>
+    <button id="atalho-degenerescencia" type="button">Quando a classe vence</button>
+    <button id="limpar" type="button">Limpar erros</button>
+  </div>
+
+  <div class="bancada">
+    <section class="rede-secao" aria-labelledby="titulo-rede">
+      <div class="linha"><h2 id="titulo-rede">Grade tórica 3×3</h2><span id="sindrome"></span></div>
+      <div class="camadas" role="group" aria-label="O que mostrar na grade">
+        <button type="button" data-camada="erro" aria-pressed="true">Editar erro</button>
+        <button type="button" data-camada="correcao" aria-pressed="false">Correção</button>
+        <button type="button" data-camada="residual" aria-pressed="false">O que sobrou</button>
+      </div>
+      <div id="rede" aria-label="Grade tórica com costuras"></div>
+      <p id="instrucao-grade"></p>
+    </section>
+
+    <section class="leitura" aria-labelledby="titulo-leitura">
+      <h2 id="titulo-leitura">O que a síndrome permite concluir</h2>
+      <div class="parametros">
+        <label for="ph">Ruído horizontal <output for="ph" id="ph-valor"></output><input id="ph" type="range" min="1" max="40" value="10"></label>
+        <label for="pv">Ruído vertical <output for="pv" id="pv-valor"></output><input id="pv" type="range" min="1" max="40" value="10"></label>
+      </div>
+      <table>
+        <caption>Probabilidades condicionadas à síndrome</caption>
+        <thead><tr><th scope="col">Classe</th><th scope="col">Arestas da cadeia mais provável</th><th scope="col">Massa da classe</th></tr></thead>
+        <tbody id="classes"></tbody>
+      </table>
+      <div class="linha decodificar">
+        <label for="regra">Escolher por</label>
+        <select id="regra"><option value="mw">Cadeia mais provável</option><option value="ml">Classe mais provável</option></select>
+      </div>
+      <p id="resultado" role="status"></p>
+    </section>
+  </div>
+
+  <section class="curvas" aria-labelledby="titulo-curva">
+    <div class="linha"><h2 id="titulo-curva">Quando aumentar a grade ajuda?</h2><span id="amostras"></span></div>
+    <div id="distancias" class="camadas" role="group" aria-label="Distâncias do gráfico"></div>
+    <canvas id="curva" role="img"></canvas>
+    <p>Ruído por aresta e falha lógica em qualquer um dos dois bits. As medições são perfeitas. <a id="csv" href="https://github.com/luisplacco/decodificador-torico/tree/main/dados">Contagens e intervalos ↗</a></p>
+  </section>
+  <footer><a href="https://github.com/luisplacco/decodificador-torico">Repositório ↗</a></footer>
+</main>
+<script>"use strict";
+const resultados = {"rotulo":"piloto","arquivo":"piloto.csv","n":20000,"isotropicos":[{"d":3,"x":0.055,"y":0.07565,"inf":0.07206609,"sup":0.079396891,"n":20000},{"d":3,"x":0.075,"y":0.1341,"inf":0.1294475947,"sup":0.1388929373,"n":20000},{"d":3,"x":0.09,"y":0.18735,"inf":0.1820025369,"sup":0.1928175432,"n":20000},{"d":3,"x":0.097,"y":0.2184,"inf":0.2127283673,"sup":0.2241797874,"n":20000},{"d":3,"x":0.1,"y":0.2283,"inf":0.2225353503,"sup":0.2341690021,"n":20000},{"d":3,"x":0.103,"y":0.2387,"inf":0.2328425777,"sup":0.2446577804,"n":20000},{"d":3,"x":0.106,"y":0.25045,"inf":0.244493572,"sup":0.2565022732,"n":20000},{"d":3,"x":0.112,"y":0.2724,"inf":0.2662741759,"sup":0.2786132389,"n":20000},{"d":3,"x":0.125,"y":0.3225,"inf":0.3160564449,"sup":0.3290117279,"n":20000},{"d":5,"x":0.055,"y":0.0424,"inf":0.0396941656,"sup":0.0452815858,"n":20000},{"d":5,"x":0.075,"y":0.1085,"inf":0.104264629,"sup":0.1128857352,"n":20000},{"d":5,"x":0.09,"y":0.17135,"inf":0.166190946,"sup":0.1766352793,"n":20000},{"d":5,"x":0.097,"y":0.2121,"inf":0.2064900518,"sup":0.2178205225,"n":20000},{"d":5,"x":0.1,"y":0.22845,"inf":0.2226839768,"sup":0.234320318,"n":20000},{"d":5,"x":0.103,"y":0.24095,"inf":0.2350731506,"sup":0.2469263433,"n":20000},{"d":5,"x":0.106,"y":0.26115,"inf":0.2551085374,"sup":0.2672831982,"n":20000},{"d":5,"x":0.112,"y":0.29335,"inf":0.2870801804,"sup":0.2996991881,"n":20000},{"d":5,"x":0.125,"y":0.3662,"inf":0.3595494859,"sup":0.3729019029,"n":20000},{"d":9,"x":0.055,"y":0.0145,"inf":0.0129340651,"sup":0.0162524019,"n":20000},{"d":9,"x":0.075,"y":0.07305,"inf":0.0695250252,"sup":0.0767389544,"n":20000},{"d":9,"x":0.09,"y":0.1527,"inf":0.1477816572,"sup":0.1577517311,"n":20000},{"d":9,"x":0.097,"y":0.2028,"inf":0.1972848077,"sup":0.2084293385,"n":20000},{"d":9,"x":0.1,"y":0.2271,"inf":0.2213463763,"sup":0.232958437,"n":20000},{"d":9,"x":0.103,"y":0.25305,"inf":0.2470724687,"sup":0.2591223779,"n":20000},{"d":9,"x":0.106,"y":0.2759,"inf":0.2697489526,"sup":0.2821371179,"n":20000},{"d":9,"x":0.112,"y":0.32665,"inf":0.3201841052,"sup":0.3331824737,"n":20000},{"d":9,"x":0.125,"y":0.4311,"inf":0.4242504655,"sup":0.437975997,"n":20000},{"d":13,"x":0.055,"y":0.00435,"inf":0.0035282406,"sup":0.0053621248,"n":20000},{"d":13,"x":0.075,"y":0.0437,"inf":0.0409533846,"sup":0.0466218675,"n":20000},{"d":13,"x":0.09,"y":0.13135,"inf":0.1267393644,"sup":0.1361022238,"n":20000},{"d":13,"x":0.097,"y":0.19525,"inf":0.1898151125,"sup":0.2008019334,"n":20000},{"d":13,"x":0.1,"y":0.21655,"inf":0.2108962761,"sup":0.2223125891,"n":20000},{"d":13,"x":0.103,"y":0.2555,"inf":0.2495028437,"sup":0.2615910619,"n":20000},{"d":13,"x":0.106,"y":0.2862,"inf":0.2799774603,"sup":0.2925046543,"n":20000},{"d":13,"x":0.112,"y":0.34615,"inf":0.3395867891,"sup":0.3527723004,"n":20000},{"d":13,"x":0.125,"y":0.48235,"inf":0.4754288532,"sup":0.4892779257,"n":20000},{"d":17,"x":0.055,"y":0.0012,"inf":0.0008065617,"sup":0.0017850135,"n":20000},{"d":17,"x":0.075,"y":0.02865,"inf":0.026426991,"sup":0.0310540414,"n":20000},{"d":17,"x":0.09,"y":0.1148,"inf":0.1104557871,"sup":0.1192921575,"n":20000},{"d":17,"x":0.097,"y":0.1866,"inf":0.1812610231,"sup":0.1920593451,"n":20000},{"d":17,"x":0.1,"y":0.22455,"inf":0.2188200322,"sup":0.2303857605,"n":20000},{"d":17,"x":0.103,"y":0.25555,"inf":0.2495524458,"sup":0.2616414406,"n":20000},{"d":17,"x":0.106,"y":0.2923,"inf":0.2860370051,"sup":0.2986427666,"n":20000},{"d":17,"x":0.112,"y":0.3755,"inf":0.3688132469,"sup":0.3822345701,"n":20000},{"d":17,"x":0.125,"y":0.52395,"inf":0.5170244989,"sup":0.5308663026,"n":20000},{"d":23,"x":0.055,"y":0.0002,"inf":0.0000777788,"sup":0.0005141805,"n":20000},{"d":23,"x":0.075,"y":0.01395,"inf":0.012415382,"sup":0.0156712963,"n":20000},{"d":23,"x":0.09,"y":0.09195,"inf":0.0880233349,"sup":0.0960333858,"n":20000},{"d":23,"x":0.097,"y":0.17735,"inf":0.1721184437,"sup":0.1827054772,"n":20000},{"d":23,"x":0.1,"y":0.20855,"inf":0.2029756929,"sup":0.2142362449,"n":20000},{"d":23,"x":0.103,"y":0.2542,"inf":0.2482132256,"sup":0.2602811793,"n":20000},{"d":23,"x":0.106,"y":0.30575,"inf":0.2994026106,"sup":0.3121719954,"n":20000},{"d":23,"x":0.112,"y":0.3967,"inf":0.3899404412,"sup":0.4034992335,"n":20000},{"d":23,"x":0.125,"y":0.5754,"inf":0.5685358878,"sup":0.5822351532,"n":20000},{"d":31,"x":0.055,"y":0,"inf":0,"sup":0.0001920361,"n":20000},{"d":31,"x":0.075,"y":0.0056,"inf":0.0046564852,"sup":0.0067334,"n":20000},{"d":31,"x":0.09,"y":0.0689,"inf":0.0654718748,"sup":0.0724936987,"n":20000},{"d":31,"x":0.097,"y":0.1577,"inf":0.1527147334,"sup":0.1628167345,"n":20000},{"d":31,"x":0.1,"y":0.2046,"inf":0.1990661154,"sup":0.2102473395,"n":20000},{"d":31,"x":0.103,"y":0.25975,"inf":0.2537193933,"sup":0.26587288,"n":20000},{"d":31,"x":0.106,"y":0.31635,"inf":0.3099406266,"sup":0.3228299083,"n":20000},{"d":31,"x":0.112,"y":0.4278,"inf":0.4209576158,"sup":0.4346701142,"n":20000},{"d":31,"x":0.125,"y":0.6247,"inf":0.6179661046,"sup":0.6313860017,"n":20000}]};
+// Grade 3×3. A ordem de bits e as costuras seguem torico/rede.py.
+const D = 3;
+const HORIZONTAL = 0;
+const VERTICAL = 1;
+const N = D * D;
+const vertice = (r, c) => (r % D) * D + (c % D);
+
+const arestas = Array.from({ length: 2 * N }, (_, i) => {
+  const eixo = Math.floor(i / N);
+  const r = Math.floor((i % N) / D);
+  const c = i % D;
+  const origem = vertice(r, c);
+  const destino = eixo === HORIZONTAL ? vertice(r, c + 1) : vertice(r + 1, c);
+  const classe = eixo === HORIZONTAL ? Number(c === D - 1) : 2 * Number(r === D - 1);
+  return { i, eixo, r, c, classe, sindrome: (1 << origem) ^ (1 << destino) };
+});
+
+function medir(erro) {
+  let sindrome = 0;
+  let classe = 0;
+  for (const a of arestas) {
+    if (!(erro & (1 << a.i))) continue;
+    sindrome ^= a.sindrome;
+    classe ^= a.classe;
+  }
+  return { sindrome, classe };
+}
+
+function montarCenso() {
+  const censo = Array.from({ length: 1 << N }, () =>
+    Array.from({ length: 4 }, () => new Map()));
+  const lado = N + 1;
+  let erro = 0;
+  let h = 0;
+  let v = 0;
+  let sindrome = 0;
+  let classe = 0;
+  for (let j = 0; j < 1 << arestas.length; j++) {
+    if (j) {
+      const bit = j & -j;
+      const a = arestas[31 - Math.clz32(bit)];
+      const passo = erro & bit ? -1 : 1;
+      if (a.eixo === HORIZONTAL) h += passo;
+      else v += passo;
+      erro ^= bit;
+      sindrome ^= a.sindrome;
+      classe ^= a.classe;
+    }
+    const histograma = censo[sindrome][classe];
+    const k = lado * h + v;
+    if (!histograma.has(k)) histograma.set(k, { h, v, n: 0, exemplo: erro });
+    const item = histograma.get(k);
+    item.n++;
+    item.exemplo = Math.min(item.exemplo, erro);
+  }
+  return censo;
+}
+
+function avaliarSindrome(censo, sindrome, ph, pv) {
+  if (!(ph > 0 && ph < 0.5 && pv > 0 && pv < 0.5)) throw new RangeError("Taxa inválida.");
+  const pesoH = Math.log((1 - ph) / ph);
+  const pesoV = Math.log((1 - pv) / pv);
+  const classes = censo[sindrome].map((histograma, classe) => {
+    let massa = 0;
+    let custo = Infinity;
+    let cadeia = null;
+    let peso = 0;
+    for (const { h, v, n, exemplo } of histograma.values()) {
+      massa += n * ph ** h * (1 - ph) ** (N - h) * pv ** v * (1 - pv) ** (N - v);
+      const novoCusto = h * pesoH + v * pesoV;
+      if (novoCusto < custo - 1e-12 || (Math.abs(novoCusto - custo) <= 1e-12 && exemplo < cadeia)) {
+        custo = novoCusto;
+        cadeia = exemplo;
+        peso = h + v;
+      }
+    }
+    return { classe, massa, custo, cadeia, peso };
+  });
+  const total = classes.reduce((soma, cada) => soma + cada.massa, 0);
+  if (total === 0) throw new RangeError("Síndrome impossível.");
+  const ml = classes.reduce((melhor, atual) => atual.massa > melhor.massa + 1e-15 ? atual : melhor);
+  const mw = classes.reduce((melhor, atual) => atual.custo < melhor.custo - 1e-12 ? atual : melhor);
+  return { classes, ml: ml.classe, mw: mw.classe, total };
+}
+
+const buscar = id => document.getElementById(id);
+const escrever = (id, valor) => { buscar(id).textContent = valor; };
+const fmt = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+const inteiro = new Intl.NumberFormat("pt-BR");
+const pct = valor => fmt.format(valor * 100) + "%";
+const censo = montarCenso();
+const grade = buscar("rede");
+const nomesClasse = ["00", "H", "V", "H + V"];
+const ponto = i => (8 + 28 * i) + "%";
+let erro = 3;
+let camada = "residual";
+
+function no(x, y) {
+  const vert = document.createElement("div");
+  const copia = x === D || y === D;
+  vert.className = copia ? "no copia" : "no";
+  vert.style.top = ponto(y);
+  vert.style.left = ponto(x);
+  vert.setAttribute("aria-hidden", "true");
+  vert.dataset.vertice = String((y % D) * D + x % D);
+  const legenda = document.createElement("span");
+  legenda.textContent = (y % D) + "," + (x % D);
+  vert.append(legenda);
+  return vert;
+}
+
+const elementosArestas = arestas.map(a => {
+  const botao = document.createElement("button");
+  const h = a.eixo === HORIZONTAL;
+  botao.type = "button";
+  botao.className = "aresta " + (h ? "h" : "v") + (a.classe ? " costura" : "");
+  botao.style.top = ponto(a.r + (h ? 0 : 0.5));
+  botao.style.left = ponto(a.c + (h ? 0.5 : 0));
+  botao.setAttribute("aria-label", (h ? "Horizontal" : "Vertical") + " " + a.r + "," + a.c
+    + (a.classe ? ", costura" : ""));
+  botao.addEventListener("click", () => {
+    erro ^= 1 << a.i;
+    mostrar();
+  });
+  grade.append(botao);
+  return botao;
+});
+const nos = [];
+for (let y = 0; y <= D; y++) {
+  for (let x = 0; x <= D; x++) {
+    if (x === D && y === D) continue;
+    const elemento = no(x, y);
+    nos.push(elemento);
+    grade.append(elemento);
+  }
+}
+
+function mostrarTabela(estimativa, escolhida) {
+  buscar("classes").replaceChildren(...estimativa.classes.map(item => {
+    const linha = document.createElement("tr");
+    linha.classList.toggle("melhor", escolhida === item.classe);
+    const classe = document.createElement("th");
+    classe.scope = "row";
+    classe.textContent = nomesClasse[item.classe];
+    const peso = document.createElement("td");
+    peso.textContent = String(item.peso);
+    const massa = document.createElement("td");
+    massa.className = "massa";
+    const legenda = document.createElement("span");
+    legenda.textContent = pct(item.massa / estimativa.total);
+    const barra = document.createElement("meter");
+    barra.min = 0;
+    barra.max = 1;
+    barra.value = item.massa / estimativa.total;
+    barra.setAttribute("aria-label", "Probabilidade da classe " + nomesClasse[item.classe]);
+    massa.append(legenda, barra);
+    linha.append(classe, peso, massa);
+    return linha;
+  }));
+}
+
+function mostrar() {
+  const ph = buscar("ph").valueAsNumber / 100;
+  const pv = buscar("pv").valueAsNumber / 100;
+  const { sindrome } = medir(erro);
+  const estimativa = avaliarSindrome(censo, sindrome, ph, pv);
+  const escolhida = estimativa[buscar("regra").value];
+  const correcao = estimativa.classes[escolhida].cadeia;
+  const residual = erro ^ correcao;
+  const { classe: classeResidual } = medir(residual);
+  const visivel = { erro, correcao, residual }[camada];
+  const falha = classeResidual !== 0;
+  escrever("ph-valor", pct(ph));
+  escrever("pv-valor", pct(pv));
+  escrever("sindrome", "síndrome 0x" + sindrome.toString(16).padStart(3, "0"));
+  mostrarTabela(estimativa, escolhida);
+  grade.dataset.camada = camada;
+  for (const [i, elemento] of elementosArestas.entries()) {
+    const ativo = (visivel & (1 << i)) !== 0;
+    elemento.classList.toggle("ativo", ativo);
+    elemento.setAttribute("aria-pressed", String(ativo));
+    elemento.disabled = camada !== "erro";
+  }
+  for (const vert of nos) {
+    // Na camada residual a grade mostra a síndrome depois da correção.
+    vert.classList.toggle("impar", camada !== "residual" && Boolean(sindrome & (1 << Number(vert.dataset.vertice))));
+  }
+  for (const botao of document.querySelectorAll("[data-camada]")) {
+    botao.setAttribute("aria-pressed", String(botao.dataset.camada === camada));
+  }
+  escrever("instrucao-grade", {
+    erro: "Clique nas arestas. Os pontos cheios são os vértices ímpares. As linhas tracejadas atravessam as costuras.",
+    correcao: "Arestas escolhidas para corrigir as mesmas pontas. Selecione Editar erro para mudar a amostra.",
+    residual: "Erro e correção sobrepostos por XOR. As pontas sumiram. Verifique se sobrou um caminho pela costura."
+  }[camada]);
+  buscar("resultado").classList.toggle("falha", falha);
+  const decisao = "Classe escolhida " + nomesClasse[escolhida] + " · " + (falha
+    ? "Falha lógica. O residual cruza a costura " + nomesClasse[classeResidual] + " em paridade ímpar."
+    : "Estado lógico preservado. O residual cruza cada costura um número par de vezes.");
+  escrever("resultado", decisao);
+}
+
+for (const botao of document.querySelectorAll("[data-camada]")) {
+  botao.addEventListener("click", () => { camada = botao.dataset.camada; mostrar(); });
+}
+for (const id of ["ph", "pv", "regra"]) buscar(id).addEventListener("input", mostrar);
+
+function aplicar(mascara) {
+  erro = mascara;
+  camada = "erro";
+  buscar("ph").value = 10;
+  buscar("pv").value = 10;
+  buscar("regra").value = "mw";
+  mostrar();
+}
+buscar("atalho-costura").addEventListener("click", () => aplicar(3));
+buscar("atalho-degenerescencia").addEventListener("click", () => {
+  const estimativa = avaliarSindrome(censo, 238, 0.1, 0.1);
+  aplicar(estimativa.classes[estimativa.ml].cadeia);
+});
+buscar("limpar").addEventListener("click", () => aplicar(0));
+
+mostrar();
+
+const curva = buscar("curva");
+const dadosPorDistancia = Map.groupBy(resultados.isotropicos, p => p.d);
+const cores = ["#195f83","#a5382a","#15725c","#735086","#466b22","#885417","#32313a"];
+const visiveis = new Set([3, 9, 17, 31]);
+
+function desenhar() {
+  if (curva.clientWidth < 80 || !dadosPorDistancia.size) return;
+  const largura = curva.clientWidth;
+  const altura = curva.clientHeight;
+  const escala = Math.min(3, window.devicePixelRatio || 1);
+  curva.width = Math.round(largura * escala);
+  curva.height = Math.round(altura * escala);
+  const ctx = curva.getContext("2d");
+  if (!ctx) return;
+  ctx.scale(escala, escala);
+  const coordenadas = [...dadosPorDistancia.values()].flat();
+  const taxas = [...new Set(coordenadas.map(p => p.x))].sort((a,b) => a-b);
+  const maxY = Math.ceil(Math.max(...coordenadas.map(p => p.sup)) * 10) / 10;
+  const infX = taxas[0];
+  const supX = taxas[taxas.length - 1];
+  const x = p => 45 + (p - infX) / (supX - infX) * (largura - 65);
+  const y = p => 12 + (1 - p / maxY) * (altura - 42);
+  ctx.font = "12px Consolas, monospace";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= 5; i++) {
+    const p = maxY * i / 5;
+    ctx.beginPath();
+    ctx.strokeStyle = "#d9cfc0";
+    ctx.moveTo(x(infX), y(p));
+    ctx.lineTo(x(supX), y(p));
+    ctx.stroke();
+    ctx.fillStyle = "#5b5046";
+    ctx.fillText(pct(p), 0, y(p));
+  }
+  for (const taxa of taxas.filter((_, i) => largura >= 690 || i % 2 === 0)) {
+    ctx.textAlign = "center";
+    ctx.fillText(pct(taxa), x(taxa), altura - 10);
+  }
+  for (const [i, [d, pontos]] of [...dadosPorDistancia].entries()) {
+    if (!visiveis.has(d)) continue;
+    const cor = cores[i];
+    ctx.beginPath();
+    ctx.strokeStyle = cor;
+    ctx.lineWidth = 2;
+    pontos.forEach(({ x: taxa, y: risco }, j) => {
+      if (j === 0) ctx.moveTo(x(taxa), y(risco));
+      else ctx.lineTo(x(taxa), y(risco));
+    });
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.fillStyle = cor;
+    for (const ponto of pontos) {
+      const xx = x(ponto.x);
+      ctx.beginPath();
+      ctx.moveTo(xx, y(ponto.inf));
+      ctx.lineTo(xx, y(ponto.sup));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(xx, y(ponto.y), 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const legenda = [...dadosPorDistancia].filter(([d]) => visiveis.has(d)).map(([d,pontos]) =>
+    "distância " + d + ", " + pct(pontos[0].y) + " de falha no menor ruído e "
+    + pct(pontos[pontos.length - 1].y) + " no maior");
+  curva.setAttribute("aria-label", "Falha lógica por taxa de erro por aresta, " + legenda.join("; "));
+}
+
+for (const [i, d] of [...dadosPorDistancia.keys()].entries()) {
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.textContent = "d = " + d;
+  botao.setAttribute("aria-pressed", String(visiveis.has(d)));
+  botao.style.borderBottom = "3px solid " + cores[i];
+  botao.addEventListener("click", () => {
+    if (visiveis.has(d)) visiveis.delete(d);
+    else visiveis.add(d);
+    botao.setAttribute("aria-pressed", String(visiveis.has(d)));
+    desenhar();
+  });
+  buscar("distancias").append(botao);
+}
+escrever("amostras", inteiro.format(resultados.n) + " por ponto · " + resultados.rotulo);
+buscar("csv").href = "https://github.com/luisplacco/decodificador-torico/blob/main/dados/" + resultados.arquivo;
+new ResizeObserver(desenhar).observe(curva);
+desenhar();
+</script>
+</body>
+</html>
