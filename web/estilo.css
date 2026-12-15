@@ -62,6 +62,8 @@ button[aria-pressed=true] { color: white; border-color: var(--tinta); background
 #rede[data-camada="residual"] .aresta.ativo::after { border-color: var(--residual); }
 .aresta:not(:disabled):hover { background: #efe9e0 !important; }
 #instrucao-grade { color: var(--sec); font-size: .83rem; }
+#toro-3d { width: min(100%, 390px); height: auto; aspect-ratio: 1; margin: 12px auto; display: block; }
+.camera { margin: 0 0 8px !important; }
 .parametros { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin: 12px 0 18px; }
 .parametros label { display: grid; grid-template-columns: 1fr auto; gap: 4px; font-size: .83rem; }
 .parametros input { min-width: 0; width: 100%; grid-column: 1/-1; accent-color: var(--fisico); }

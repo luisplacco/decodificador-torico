@@ -15,8 +15,8 @@ const isotropicos = linhas
 if (isotropicos.length !== 63) throw new Error("Esperadas as 63 condições isotrópicas.");
 const resultados = { rotulo: completo ? "varredura principal" : "piloto", arquivo,
   n: isotropicos[0].n, isotropicos };
-const trechos = ["web/toro.mjs", "web/app.mjs", "web/curva.mjs"]
-  .map(caminho => ler(caminho).replace(/^export /gm, ""));
+const trechos = ["web/toro.mjs", "web/projecao.mjs", "web/app.mjs", "web/curva.mjs"]
+  .map(caminho => ler(caminho).replace(/^import .*;\r?\n/gm, "").replace(/^export /gm, ""));
 const js = '"use strict";\nconst resultados = ' + JSON.stringify(resultados) + ";\n" + trechos.join("\n");
 const html = ler("web/index.html").replace("/* CSS */", () => ler("web/estilo.css"))
   .replace("/* JS */", () => js);

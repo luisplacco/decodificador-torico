@@ -30,8 +30,16 @@
         <button type="button" data-camada="erro" aria-pressed="true">Editar erro</button>
         <button type="button" data-camada="correcao" aria-pressed="false">Correção</button>
         <button type="button" data-camada="residual" aria-pressed="false">O que sobrou</button>
+        <button type="button" id="vista-toro" aria-pressed="false">Projeção 3D</button>
       </div>
       <div id="rede" aria-label="Grade tórica com costuras"></div>
+      <div id="projecao" hidden>
+        <canvas id="toro-3d" role="img"></canvas>
+        <div class="parametros camera">
+          <label for="azimute">Girar <input id="azimute" type="range" min="-180" max="180" value="-23"></label>
+          <label for="inclinacao">Inclinar <input id="inclinacao" type="range" min="0" max="80" value="52"></label>
+        </div>
+      </div>
       <p id="instrucao-grade"></p>
     </section>
 

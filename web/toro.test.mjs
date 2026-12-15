@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { avaliarSindrome, medir, montarCenso } from "./toro.mjs";
+import { arestas, avaliarSindrome, medir, montarCenso } from "./toro.mjs";
+import { pontoDaAresta, pontoToro } from "./projecao.mjs";
 
 const censo = montarCenso();
 test("toda cadeia foi contada e registrada sob a própria síndrome", () => {
@@ -43,5 +44,17 @@ test("o risco agregado do navegador reproduz o censo independente em Python", ()
       risco += pesos.reduce((soma, classe) => soma + (classe.classe === ml ? 0 : classe.massa), 0);
     }
     assert.ok(Math.abs(risco - esperado) < 1e-10, linha);
+  }
+});
+
+test("a projeção fecha ambas as costuras nas mesmas pontas da grade discreta", () => {
+  for (const aresta of arestas) {
+    const [p, q] = [pontoToro(...pontoDaAresta(aresta, 0)), pontoToro(...pontoDaAresta(aresta, 1))];
+    const proxima = arestas.find(a => a.eixo === aresta.eixo
+      && a.r === (aresta.r + (aresta.eixo === 1 ? 1 : 0)) % 3
+      && a.c === (aresta.c + (aresta.eixo === 0 ? 1 : 0)) % 3);
+    const inicio = pontoToro(...pontoDaAresta(proxima, 0));
+    assert.ok(q.every((v, i) => Math.abs(v - inicio[i]) < 1e-12));
+    assert.ok(p.some((v, i) => Math.abs(v - q[i]) > 0.2));
   }
 });

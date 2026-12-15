@@ -9,6 +9,16 @@ const nomesClasse = ["00", "H", "V", "H + V"];
 const ponto = i => (8 + 28 * i) + "%";
 let erro = 3;
 let camada = "residual";
+let vistaToro = false;
+let dadosToro;
+
+function renderizarToro() {
+  if (!vistaToro || !dadosToro) return;
+  desenharToro(buscar("toro-3d"), {
+    ...dadosToro, azimute: buscar("azimute").valueAsNumber,
+    inclinacao: buscar("inclinacao").valueAsNumber,
+  });
+}
 
 function no(x, y) {
   const vert = document.createElement("div");
@@ -103,7 +113,9 @@ function mostrar() {
   for (const botao of document.querySelectorAll("[data-camada]")) {
     botao.setAttribute("aria-pressed", String(botao.dataset.camada === camada));
   }
-  escrever("instrucao-grade", {
+  dadosToro = { camada, mascara: visivel, sindrome: camada === "residual" ? 0 : sindrome };
+  renderizarToro();
+  escrever("instrucao-grade", vistaToro ? "Gire o toro para seguir as arestas pelas costuras. Use a grade plana para injetar erros." : {
     erro: "Clique nas arestas. Os pontos cheios são os vértices ímpares. As linhas tracejadas atravessam as costuras.",
     correcao: "Arestas escolhidas para corrigir as mesmas pontas. Selecione Editar erro para mudar a amostra.",
     residual: "Erro e correção sobrepostos por XOR. As pontas sumiram. Verifique se sobrou um caminho pela costura."
@@ -119,10 +131,19 @@ for (const botao of document.querySelectorAll("[data-camada]")) {
   botao.addEventListener("click", () => { camada = botao.dataset.camada; mostrar(); });
 }
 for (const id of ["ph", "pv", "regra"]) buscar(id).addEventListener("input", mostrar);
+buscar("vista-toro").addEventListener("click", () => {
+  vistaToro = !vistaToro;
+  buscar("vista-toro").setAttribute("aria-pressed", String(vistaToro));
+  buscar("projecao").hidden = !vistaToro;
+  grade.hidden = vistaToro;
+  mostrar();
+});
+for (const id of ["azimute", "inclinacao"]) buscar(id).addEventListener("input", renderizarToro);
+new ResizeObserver(renderizarToro).observe(buscar("projecao"));
 
 function aplicar(mascara) {
   erro = mascara;
-  camada = "erro";
+  camada = vistaToro ? "residual" : "erro";
   buscar("ph").value = 10;
   buscar("pv").value = 10;
   buscar("regra").value = "mw";
