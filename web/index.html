@@ -10,11 +10,9 @@
 <body>
 <main>
   <header>
-    <div>
-      <h1>Decodificador tórico</h1>
-      <p>A medida vê as pontas do erro. Para saber se a correção funcionou, siga o caminho que sobrou pelas costuras da grade.</p>
-    </div>
-    <a href="https://github.com/luisplacco/decodificador-torico/blob/main/docs/metodo.md">Método e código ↗</a>
+    <h1>Decodificador tórico</h1>
+    <p>A medida vê as pontas do erro. Para saber se a correção funcionou, siga o caminho que sobrou pelas costuras da grade.</p>
+    <a href="https://github.com/luisplacco/decodificador-torico/blob/main/docs/metodo.md">Método</a> · <a href="https://github.com/luisplacco/decodificador-torico/blob/main/docs/resultados.md">Relatório da varredura</a>
   </header>
 
   <div class="experimentos" aria-label="Exemplos">
@@ -65,8 +63,10 @@
   <section class="curvas" aria-labelledby="titulo-curva">
     <div class="linha"><h2 id="titulo-curva">Quando aumentar a grade ajuda?</h2><span id="amostras"></span></div>
     <div id="distancias" class="camadas" role="group" aria-label="Distâncias do gráfico"></div>
+    <p>Falha lógica (%)</p>
     <canvas id="curva" role="img"></canvas>
-    <p>Ruído por aresta e falha lógica em qualquer um dos dois bits. As medições são perfeitas. <a id="csv" href="https://github.com/luisplacco/decodificador-torico/tree/main/dados">Contagens e intervalos ↗</a></p>
+    <p class="eixo">Taxa de erro por aresta (%)</p>
+    <p>O gráfico conta falha em qualquer um dos dois bits lógicos, com medições perfeitas. As barras mostram intervalos de Wilson de 95%. <a id="csv" href="https://github.com/luisplacco/decodificador-torico/tree/main/dados">Contagens e intervalos</a></p>
   </section>
   <footer><a href="https://github.com/luisplacco/decodificador-torico">Repositório ↗</a></footer>
 </main>
