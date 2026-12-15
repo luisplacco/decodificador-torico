@@ -44,3 +44,27 @@ Essa derivação usa ruído isotrópico e emparelhamento de peso mínimo.
 O [CSV do censo](../dados/peso-minimo.csv) compara a fórmula com as
 saídas do PyMatching para todos os erros até w nas grades d=3, 5 e 7.
 A implementação envia as síndromes compactadas em bytes ao decodificador.
+
+## Uma cota explícita em ruído baixo
+
+Se há falha, a decomposição do residual em ciclos simples inclui um
+ciclo não contrátil L de comprimento ℓ ≥ d. Dentro de L, toda aresta
+pertence a E ou a C, e nunca aos dois. Trocar C por C ⊕ L preserva
+a síndrome. Pela minimalidade da correção, C contém no máximo metade
+das arestas de L. Portanto E contém pelo menos metade.
+
+Para uma trajetória de ℓ arestas fixada de antemão, o limite de
+Chernoff para ℓ ensaios Bernoulli de taxa p dá probabilidade de
+ao menos metade dos erros limitada por (2√(p(1−p)))^ℓ. Há no máximo
+d²·4·3^(ℓ−1) caminhos simples desse tamanho, contando com excesso
+os pontos de partida e as orientações. Somar as probabilidades
+desses eventos dá a cota
+
+```text
+P(falha) ≤ min(1, (4d²/3) · rᵈ/(1−r))       r = 6√(p(1−p)) < 1.
+```
+
+A cota tende a zero com d para p abaixo de aproximadamente 2,86%.
+É uma garantia conservadora, obtida ao contar caminhos com excesso.
+O [experimento clássico de Dennis e colaboradores](https://arxiv.org/abs/quant-ph/0110143)
+analisa a transição com métodos mais finos.

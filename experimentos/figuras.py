@@ -8,7 +8,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
-from matplotlib.ticker import PercentFormatter
+from matplotlib.ticker import FuncFormatter, PercentFormatter
 import numpy as np
 
 from experimentos.analisar import carregar_resultados
@@ -90,7 +90,7 @@ def figura_temporal(arquivo, saida):
                     ls="--" if chave == "falhas_final" else "-", label=nome, color=cor, ms=4, lw=1.4)
         ax.set(title=f"Erros de dados e medidas em {p}%", xlabel="Distância e número de rodadas",
                xticks=d, yscale="log", ylim=(0.001, 1))
-        ax.yaxis.set_major_formatter(PercentFormatter(1))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda valor, _: f"{100 * valor:g}%".replace(".", ",")))
         ax.grid(axis="y", which="major")
     axes[0].set_ylabel("Risco lógico (escala logarítmica)")
     axes[0].legend(fontsize=9)

@@ -17,6 +17,7 @@ mais arestas, mas ganha ao somar suas probabilidades.
 - Emparelhamento por peso mínimo em grades de distância até 31, com ruído diferente por direção e comparação sobre as mesmas amostras. [Resultados do piloto](docs/piloto.md) · [Plano da varredura](experimentos/plano.json)
 - Dedução da quantidade de erros na primeira ordem que pode causar falha e comparação com o censo de todos esses padrões até d=7. [Contagem dos ciclos retos](docs/primeiras-falhas.md)
 - Um segundo experimento com medidas ruidosas usa um grafo no espaço-tempo e compara o histórico inteiro com a última medida perfeita. [Resultados das rodadas repetidas](docs/rodadas.md)
+- Dois estudos de redução de variância, um pela soma condicional das classes e outro por uma proposta que inclina ciclos lógicos. [Ganho da classe](docs/ganho-da-classe.md) · [Eventos raros](docs/eventos-raros.md)
 
 O estudo principal usa uma rodada de erros Z independentes e medições perfeitas.
 Os qubits ficam nas arestas. As paridades de travessia das costuras

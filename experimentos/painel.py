@@ -126,10 +126,17 @@ def main():
     modo.add_argument("--somente-exportar", action="store_true")
     modo.add_argument("--estado", action="store_true", help="Mostra os lotes registrados sem rodar a varredura.")
     parser.add_argument("--max-lotes", type=int, help="Limita novos lotes, preservando a retomada.")
+    parser.add_argument("--coorte", action="append", help="Inclui só esta coorte. Pode ser repetido.")
     args = parser.parse_args()
     if args.max_lotes is not None and args.max_lotes <= 0:
         parser.error("--max-lotes precisa ser positivo")
     plano = carregar_plano(args.plano)
+    if args.coorte:
+        filtro = set(args.coorte)
+        coortes = [c for c in plano["coortes"] if c["nome"] in filtro]
+        if len(coortes) != len(filtro):
+            parser.error("coorte desconhecida")
+        plano = {**plano, "coortes": coortes}
     args.db.parent.mkdir(parents=True, exist_ok=True)
     args.csv.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(args.db)) as db:
