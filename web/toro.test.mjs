@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { avaliarSindrome, medir, montarCenso } from "./toro.mjs";
 
 const censo = montarCenso();
@@ -28,4 +29,19 @@ test("síndrome 238 separa as duas decisões sem empate no peso entre vencedora 
 test("a troca de caminho pode preservar a síndrome e inverter a classe", () => {
   assert.equal(medir(3).sindrome, medir(4).sindrome);
   assert.deepEqual(medir(3 ^ 4), { sindrome: 0, classe: 1 });
+});
+
+test("o risco agregado do navegador reproduz o censo independente em Python", () => {
+  const arquivo = new URL("../dados/exato-d3.csv", import.meta.url);
+  const linhas = readFileSync(arquivo, "utf8").trim().split(/\r?\n/).slice(1);
+  for (const linha of linhas) {
+    const [h, v, esperado] = linha.split(",").map(Number);
+    let risco = 0;
+    for (const [s, classes] of censo.entries()) {
+      if (classes[0].size === 0) continue;
+      const { classes: pesos, ml } = avaliarSindrome(censo, s, h / 1e6, v / 1e6);
+      risco += pesos.reduce((soma, classe) => soma + (classe.classe === ml ? 0 : classe.massa), 0);
+    }
+    assert.ok(Math.abs(risco - esperado) < 1e-10, linha);
+  }
 });

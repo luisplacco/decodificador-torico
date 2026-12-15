@@ -51,8 +51,10 @@ def relatorio(linhas, plano, *, principal):
         raise ValueError(f"Faltam {len(esperadas - linhas.keys())} condições do estágio.")
     n_total = sum(linhas[k]["n"] for k in esperadas)
     titulo = "Varredura principal" if principal else "Piloto"
+    figura = "varredura" if principal else "piloto"
     saida = [f"# {titulo}", "",
              f"{len(esperadas)} condições, com {n_total:,} tentativas.".replace(",", "."), "",
+             f"![Curva de falha lógica e comparação dos pesos por direção.](figuras/{figura}.png)", "",
              "O risco lógico é a chance de falha em pelo menos um dos dois bits lógicos. "
              "Os intervalos de Wilson são pontuais, com 95% de confiança.", "",
              "## Ruído isotrópico", "",

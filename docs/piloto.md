@@ -2,6 +2,8 @@
 
 78 condições. com 1.560.000 tentativas.
 
+![Curva de falha lógica e comparação dos pesos por direção.](figuras/piloto.png)
+
 O risco lógico é a chance de falha em pelo menos um dos dois bits lógicos. Os intervalos de Wilson são pontuais, com 95% de confiança.
 
 ## Ruído isotrópico

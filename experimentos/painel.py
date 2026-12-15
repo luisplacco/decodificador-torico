@@ -93,12 +93,38 @@ def resumir(db, plano):
                ambas, so_calibrado, so_uniforme, f"{inferior:.10f}", f"{superior:.10f}")
 
 
+def estado(db, plano):
+    """Conta cada lote uma vez, mesmo que o piloto reutilize suas amostras."""
+    metas = {}
+    for _, d, ph, pv, lotes in condicoes(plano):
+        chave = d, ph, pv
+        metas[chave] = max(metas.get(chave, 0), lotes)
+    semente, tamanho = plano["semente"], plano["tamanho_lote"]
+    concluidos = 0
+    por_distancia = {}
+    for (d, ph, pv), lotes in metas.items():
+        feitos = db.execute(CONSULTA, (d, ph, pv, semente, tamanho, lotes)).fetchone()[0]
+        concluidos += feitos
+        anteriores = por_distancia.setdefault(d, [0, 0])
+        anteriores[0] += feitos
+        anteriores[1] += lotes
+    return {
+        "lotes_concluidos": concluidos,
+        "lotes_planejados": sum(metas.values()),
+        "tentativas_concluidas": concluidos * tamanho,
+        "tentativas_planejadas": sum(metas.values()) * tamanho,
+        "lotes_por_distancia_feitos_total": por_distancia,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plano", type=Path)
     parser.add_argument("--db", type=Path, default=Path("work/amostras.sqlite"))
     parser.add_argument("--csv", type=Path, default=Path("work/amostras.csv"))
-    parser.add_argument("--somente-exportar", action="store_true")
+    modo = parser.add_mutually_exclusive_group()
+    modo.add_argument("--somente-exportar", action="store_true")
+    modo.add_argument("--estado", action="store_true", help="Mostra os lotes registrados sem rodar a varredura.")
     parser.add_argument("--max-lotes", type=int, help="Limita novos lotes, preservando a retomada.")
     args = parser.parse_args()
     if args.max_lotes is not None and args.max_lotes <= 0:
@@ -108,6 +134,9 @@ def main():
     args.csv.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(args.db)) as db:
         tabela(db)
+        if args.estado:
+            print(json.dumps(estado(db, plano), indent=2))
+            return
         if not args.somente_exportar:
             amostrar(db, plano, args.max_lotes)
         linhas = list(resumir(db, plano))

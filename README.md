@@ -16,8 +16,9 @@ mais arestas, mas ganha ao somar suas probabilidades.
 - Contração por transferência entre linhas para obter as probabilidades das classes em grades de até d=10, sem percorrer todos os produtos de plaquetas.
 - Emparelhamento por peso mínimo em grades de distância até 31, com ruído diferente por direção e comparação sobre as mesmas amostras. [Resultados do piloto](docs/piloto.md) · [Plano da varredura](experimentos/plano.json)
 - Dedução da quantidade de erros na primeira ordem que pode causar falha e comparação com o censo de todos esses padrões até d=7. [Contagem dos ciclos retos](docs/primeiras-falhas.md)
+- Um segundo experimento com medidas ruidosas usa um grafo no espaço-tempo e compara o histórico inteiro com a última medida perfeita. [Resultados das rodadas repetidas](docs/rodadas.md)
 
-O modelo usa uma rodada de erros Z independentes e medições perfeitas.
+O estudo principal usa uma rodada de erros Z independentes e medições perfeitas.
 Os qubits ficam nas arestas. As paridades de travessia das costuras
 identificam o efeito sobre os dois bits lógicos quando a cadeia residual fecha.
 
@@ -36,6 +37,9 @@ node --test web/toro.test.mjs
 node web/build.mjs
 ```
 
+Os comandos `python -m experimentos.temporal` e `python -m experimentos.figuras`
+reproduzem a comparação de várias rodadas e as figuras estáticas.
+
 Abra `dist/torico.html` ou execute `ABRIR SIMULADOR.bat`.
 
 Para rodar ou retomar a varredura, use o mesmo caminho do banco e o mesmo
@@ -44,6 +48,7 @@ concluídos.
 
 ```powershell
 .\.venv\Scripts\python.exe -m experimentos.painel experimentos/plano.json --db work/torico-v1.sqlite
+.\.venv\Scripts\python.exe -m experimentos.painel experimentos/plano.json --db work/torico-v1.sqlite --estado
 ```
 
 ## Referências de interface
