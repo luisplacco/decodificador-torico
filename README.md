@@ -14,7 +14,8 @@ mais arestas, mas ganha ao somar suas probabilidades.
 - Enumeração de **262.144 padrões de erro** em d=3. O CSV mede o risco lógico exato da classe mais provável e do emparelhamento. [Comparação exata](dados/exato-d3.csv)
 - Enumeração de **67.108.864 cadeias** para uma síndrome de 50 qubits, separadas nas quatro classes. [Caso d=5](dados/caso-d5.json)
 - Contração por transferência entre linhas para obter as probabilidades das classes em grades de até d=10, sem percorrer todos os produtos de plaquetas.
-- Emparelhamento por peso mínimo em grades de distância até 31, com ruído diferente por direção e comparação sobre as mesmas amostras. [Piloto de 78 condições](dados/piloto.csv) · [Plano da varredura](experimentos/plano.json)
+- Emparelhamento por peso mínimo em grades de distância até 31, com ruído diferente por direção e comparação sobre as mesmas amostras. [Resultados do piloto](docs/piloto.md) · [Plano da varredura](experimentos/plano.json)
+- Dedução da quantidade de erros na primeira ordem que pode causar falha e comparação com o censo de todos esses padrões até d=7. [Contagem dos ciclos retos](docs/primeiras-falhas.md)
 
 O modelo usa uma rodada de erros Z independentes e medições perfeitas.
 Os qubits ficam nas arestas. As paridades de travessia das costuras
