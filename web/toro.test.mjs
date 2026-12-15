@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { avaliarSindrome, medir, montarCenso } from "./toro.mjs";
+
+const censo = montarCenso();
+test("toda cadeia foi contada e registrada sob a própria síndrome", () => {
+  let total = 0;
+  for (const [sindrome, classes] of censo.entries()) {
+    for (const [classe, histograma] of classes.entries()) {
+      for (const { exemplo, n } of histograma.values()) {
+        assert.deepEqual(medir(exemplo), { sindrome, classe });
+        total += n;
+      }
+    }
+  }
+  assert.equal(total, 262144);
+});
+
+test("síndrome 238 separa as duas decisões sem empate no peso entre vencedora e perdedora", () => {
+  const { ml, mw, classes } = avaliarSindrome(censo, 238, 0.1, 0.1);
+  assert.equal(ml, 0);
+  assert.notEqual(mw, ml);
+  assert.equal(classes[ml].peso, 4);
+  assert.equal(classes[mw].peso, 3);
+  assert.ok(classes[ml].massa > classes[mw].massa);
+});
+
+test("a troca de caminho pode preservar a síndrome e inverter a classe", () => {
+  assert.equal(medir(3).sindrome, medir(4).sindrome);
+  assert.deepEqual(medir(3 ^ 4), { sindrome: 0, classe: 1 });
+});

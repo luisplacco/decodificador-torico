@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decodificador tórico</title>
+<meta name="description" content="Inspecione o código tórico e veja a diferença entre a cadeia de erro mais provável e a classe lógica mais provável.">
+<style>/* CSS */</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Decodificador tórico</h1>
+      <p>A medida vê as pontas do erro. Para saber se a correção funcionou, siga o caminho que sobrou pelas costuras da grade.</p>
+    </div>
+    <a href="https://github.com/luisplacco/decodificador-torico/blob/main/docs/metodo.md">Método e código ↗</a>
+  </header>
+
+  <div class="experimentos" aria-label="Exemplos">
+    <button id="atalho-costura" type="button">Caminho pela costura</button>
+    <button id="atalho-degenerescencia" type="button">Quando a classe vence</button>
+    <button id="limpar" type="button">Limpar erros</button>
+  </div>
+
+  <div class="bancada">
+    <section class="rede-secao" aria-labelledby="titulo-rede">
+      <div class="linha"><h2 id="titulo-rede">Grade tórica 3×3</h2><span id="sindrome"></span></div>
+      <div class="camadas" role="group" aria-label="O que mostrar na grade">
+        <button type="button" data-camada="erro" aria-pressed="true">Editar erro</button>
+        <button type="button" data-camada="correcao" aria-pressed="false">Correção</button>
+        <button type="button" data-camada="residual" aria-pressed="false">O que sobrou</button>
+      </div>
+      <div id="rede" aria-label="Grade tórica com costuras"></div>
+      <p id="instrucao-grade"></p>
+    </section>
+
+    <section class="leitura" aria-labelledby="titulo-leitura">
+      <h2 id="titulo-leitura">O que a síndrome permite concluir</h2>
+      <div class="parametros">
+        <label for="ph">Ruído horizontal <output for="ph" id="ph-valor"></output><input id="ph" type="range" min="1" max="40" value="10"></label>
+        <label for="pv">Ruído vertical <output for="pv" id="pv-valor"></output><input id="pv" type="range" min="1" max="40" value="10"></label>
+      </div>
+      <table>
+        <caption>Probabilidades condicionadas à síndrome</caption>
+        <thead><tr><th scope="col">Classe</th><th scope="col">Arestas da cadeia mais provável</th><th scope="col">Massa da classe</th></tr></thead>
+        <tbody id="classes"></tbody>
+      </table>
+      <div class="linha decodificar">
+        <label for="regra">Escolher por</label>
+        <select id="regra"><option value="mw">Cadeia mais provável</option><option value="ml">Classe mais provável</option></select>
+      </div>
+      <p id="resultado" role="status"></p>
+    </section>
+  </div>
+
+  <section class="curvas" aria-labelledby="titulo-curva">
+    <div class="linha"><h2 id="titulo-curva">Quando aumentar a grade ajuda?</h2><span id="amostras"></span></div>
+    <div id="distancias" class="camadas" role="group" aria-label="Distâncias do gráfico"></div>
+    <canvas id="curva" role="img"></canvas>
+    <p>Ruído por aresta e falha lógica em qualquer um dos dois bits. As medições são perfeitas. <a id="csv" href="https://github.com/luisplacco/decodificador-torico/tree/main/dados">Contagens e intervalos ↗</a></p>
+  </section>
+  <footer><a href="https://github.com/luisplacco/decodificador-torico">Repositório ↗</a></footer>
+</main>
+<script>/* JS */</script>
+</body>
+</html>
