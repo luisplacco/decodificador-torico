@@ -55,6 +55,34 @@ PyMatching do desempate por menor rótulo de classe. São convenções
 diferentes quando há empate de custo entre classes. A tabela de
 contagens é exata, e a avaliação das probabilidades usa ponto flutuante.
 
+## Transferência por linhas
+
+Para obter a probabilidade de uma classe em grades maiores, introduzimos
+um bit de seleção para cada plaqueta. Uma aresta pertence à cadeia
+resultante se o bit da cadeia de referência somado aos dois bits de suas
+plaquetas vizinhas for ímpar. Fixamos a cadeia de referência para uma
+das quatro classes e somamos sobre os bits das plaquetas.
+
+Para um estado de linha a, de d bits, os pesos das arestas verticais
+dependem apenas dos pares vizinhos dentro de a. Eles dão um fator
+diagonal Vᵣ. Os pesos horizontais ligam dois estados de linha a e b.
+Como cada coluna contribui separadamente, a matriz Kᵣ é o produto de
+Kronecker de d matrizes 2×2. O índice r percorre as linhas da grade.
+
+```text
+massa(classe) = tr(K₀ V₀ K₁ V₁ … K₍d−1₎ V₍d−1₎) / 2
+```
+
+O traço fecha a fronteira periódica. Dividimos por dois porque inverter
+todos os bits de plaqueta preserva a cadeia. O código aplica cada fator
+2×2 aos pares de colunas apropriados sem construir Kᵣ. A contração
+consome O(d²4ᵈ) operações e O(4ᵈ) memória. Reescalamos a matriz a cada
+linha e acumulamos os logaritmos das escalas. Uma referência pedagógica
+como essa é útil entre d=3 e d=10, para uma síndrome por vez, em taxas
+de pelo menos uma parte por milhão. Ela confere com a enumeração
+independente para d=3 e d=4. O método de Bravyi, Suchara e Vargo é
+outra abordagem à decodificação por máxima verossimilhança.
+
 ## Varredura por amostragem
 
 Em cada tentativa os erros de cada aresta são independentes, com
