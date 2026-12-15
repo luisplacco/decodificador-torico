@@ -8,13 +8,23 @@ Na grade interativa, use **Caminho pela costura** para montar o primeiro caso.
 Em **Quando a classe vence**, compare a cadeia mais provável com a classe mais
 provável. A primeira tem três arestas. A segunda só tem cadeias de quatro ou
 mais arestas, mas ganha ao somar suas probabilidades.
+Use **Projeção 3D** para seguir o ciclo na superfície do toro.
+
+## O que a varredura mostrou
+
+Em **27,9 milhões de tentativas** com medidas perfeitas, aumentar a distância
+de 17 para 31 reduziu o risco lógico de 21,94% para 20,50% com 10% de erro por
+aresta. Com 10,6% de erro, ele subiu de 29,29% para 31,54%. Os ajustes com
+diferentes recortes mostram a transição perto de 10,3% e a sensibilidade às
+correções de tamanho finito. [Resultados](docs/resultados.md) ·
+[Ajustes e incerteza](docs/escalonamento.md)
 
 ## O que está implementado
 
 - Enumeração de **262.144 padrões de erro** em d=3. O CSV mede o risco lógico exato da classe mais provável e do emparelhamento. [Comparação exata](dados/exato-d3.csv)
 - Enumeração de **67.108.864 cadeias** para uma síndrome de 50 qubits, separadas nas quatro classes. [Caso d=5](dados/caso-d5.json)
 - Contração por transferência entre linhas para obter as probabilidades das classes em grades de até d=10, sem percorrer todos os produtos de plaquetas.
-- Emparelhamento por peso mínimo em grades de distância até 31, com ruído diferente por direção e comparação sobre as mesmas amostras. [Resultados do piloto](docs/piloto.md) · [Plano da varredura](experimentos/plano.json)
+- Emparelhamento por peso mínimo em grades de distância até 31, com ruído diferente por direção e comparação sobre as mesmas amostras. [Dados e comandos](dados/README.md) · [Plano da varredura](experimentos/plano.json)
 - Dedução da quantidade de erros na primeira ordem que pode causar falha e comparação com o censo de todos esses padrões até d=7. [Contagem dos ciclos retos](docs/primeiras-falhas.md)
 - Um segundo experimento com medidas ruidosas usa um grafo no espaço-tempo e compara o histórico inteiro com a última medida perfeita. [Resultados das rodadas repetidas](docs/rodadas.md)
 - Dois estudos de redução de variância, um pela soma condicional das classes e outro por uma proposta que inclina ciclos lógicos. [Ganho da classe](docs/ganho-da-classe.md) · [Eventos raros](docs/eventos-raros.md)
