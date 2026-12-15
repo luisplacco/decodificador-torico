@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import minimize
-from scipy.special import expit, xlogy
+from scipy.optimize import least_squares
+from scipy.special import expit, rel_entr, xlogy
 
 from experimentos.analisar import carregar_resultados
 from experimentos.painel import carregar_plano
@@ -37,21 +37,38 @@ def preditor(theta, ps, ds):
 
 
 def estimar(ps, ds, n, k, *, correcao, inicio=None):
-    limites = LIMITES if correcao else (*LIMITES[:-1], (0, 0))
+    livres = 6 if correcao else 5
+    inferiores, superiores = np.asarray(LIMITES[:livres]).T
     inicio = INICIAL if inicio is None else inicio
-    total = float(n.sum())
+    taxas = k / n
+    if np.any((taxas <= 0) | (taxas >= 1)):
+        raise ValueError("O ajuste local requer pelo menos uma falha e um acerto por ponto.")
 
-    def objetivo(theta):
-        z, derivadas = preditor(theta, ps, ds)
-        perda = np.sum(n * np.logaddexp(0, z) - k * z) / total
-        gradiente = (n * expit(z) - k) @ derivadas / total
-        return perda, gradiente
+    def residuo_e_gradiente(parametros):
+        theta = parametros if correcao else np.append(parametros, 0.0)
+        z, jac = preditor(theta, ps, ds)
+        mu = np.clip(expit(z), 1e-12, 1 - 1e-12)
+        delta = mu - taxas
+        divergencia = rel_entr(taxas, mu) + rel_entr(1 - taxas, 1 - mu)
+        residuo = np.sign(delta) * np.sqrt(2 * n * np.maximum(0.0, divergencia))
+        # No entorno de mu=taxas, dois termos da divergência quase se cancelam.
+        # A aproximação de segunda ordem mantém o resíduo e sua derivada estáveis.
+        perto = np.abs(delta) < 1e-7
+        escala = np.sqrt(n[perto] / (taxas[perto] * (1 - taxas[perto])))
+        residuo[perto] = escala * delta[perto]
+        derivada = np.empty_like(z)
+        derivada[perto] = escala * mu[perto] * (1 - mu[perto])
+        derivada[~perto] = n[~perto] * delta[~perto] / residuo[~perto]
+        return residuo, jac[:, :livres] * derivada[:, None]
 
-    ajuste = minimize(objetivo, x0=inicio, jac=True, bounds=limites, method="L-BFGS-B",
-                      options={"ftol": 1e-13, "gtol": 1e-9, "maxiter": 1200})
+    ajuste = least_squares(
+        fun=lambda x: residuo_e_gradiente(x)[0], x0=inicio[:livres],
+        jac=lambda x: residuo_e_gradiente(x)[1], bounds=(inferiores, superiores), x_scale="jac",
+        ftol=1e-10, xtol=1e-10, gtol=1e-10, max_nfev=600,
+    )
     if not ajuste.success:
         raise RuntimeError("Falha na otimização: " + str(ajuste.message))
-    return ajuste.x
+    return ajuste.x if correcao else np.append(ajuste.x, 0.0)
 
 
 def desvio(n, k, previsto):

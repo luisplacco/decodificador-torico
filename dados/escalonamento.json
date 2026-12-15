@@ -1,0 +1,78 @@
+[
+  {
+    "recorte": "largo",
+    "d_min": 9,
+    "h_ppm_min": 90000,
+    "h_ppm_max": 112000,
+    "correcao": false,
+    "n_pontos": 30,
+    "p_c_ajustado": 0.10226598200967273,
+    "inverso_nu": 0.678264603397115,
+    "intervalo_bootstrap": [
+      0.10219652354350617,
+      0.10233699951522482
+    ],
+    "desvio": 46.354212512240686,
+    "graus_de_liberdade": 25,
+    "cauda_desvio_bootstrap": 0.008298755186721992,
+    "replicas_validas": 240,
+    "replicas_sem_convergencia": 0
+  },
+  {
+    "recorte": "largo com correção",
+    "d_min": 9,
+    "h_ppm_min": 90000,
+    "h_ppm_max": 112000,
+    "correcao": true,
+    "n_pontos": 30,
+    "p_c_ajustado": 0.10267421497478879,
+    "inverso_nu": 0.6731863466035009,
+    "intervalo_bootstrap": [
+      0.1024676961456649,
+      0.10290669973121319
+    ],
+    "desvio": 33.23818892877504,
+    "graus_de_liberdade": 24,
+    "cauda_desvio_bootstrap": 0.1037344398340249,
+    "replicas_validas": 240,
+    "replicas_sem_convergencia": 0
+  },
+  {
+    "recorte": "estreito com correção",
+    "d_min": 13,
+    "h_ppm_min": 97000,
+    "h_ppm_max": 106000,
+    "correcao": true,
+    "n_pontos": 16,
+    "p_c_ajustado": 0.10277840153845555,
+    "inverso_nu": 0.6867270521415701,
+    "intervalo_bootstrap": [
+      0.10227268626790725,
+      0.10338359208163564
+    ],
+    "desvio": 8.175097196649233,
+    "graus_de_liberdade": 10,
+    "cauda_desvio_bootstrap": 0.5850622406639004,
+    "replicas_validas": 240,
+    "replicas_sem_convergencia": 0
+  },
+  {
+    "recorte": "maiores grades",
+    "d_min": 17,
+    "h_ppm_min": 90000,
+    "h_ppm_max": 112000,
+    "correcao": true,
+    "n_pontos": 18,
+    "p_c_ajustado": 0.10251763143877407,
+    "inverso_nu": 0.6827947478932791,
+    "intervalo_bootstrap": [
+      0.10163475315926696,
+      0.1034470375992488
+    ],
+    "desvio": 21.63298581664739,
+    "graus_de_liberdade": 12,
+    "cauda_desvio_bootstrap": 0.03319502074688797,
+    "replicas_validas": 240,
+    "replicas_sem_convergencia": 0
+  }
+]
